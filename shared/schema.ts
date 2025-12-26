@@ -8,7 +8,7 @@ export const targetItems = pgTable("target_items", {
   name: text("name").notNull(), // COCO-SSD class name (e.g., "cup", "person")
   description: text("description"), // User's custom description
   isFound: boolean("is_found").default(false),
-  lastSeenAt: timestamp("last_seen_at"),
+  lastSeenAt: text("last_seen_at"), // Store as ISO string to avoid TZ issues in Zod
   lastLocation: jsonb("last_location").$type<{ bearing: number; distance: number }>(),
 });
 
