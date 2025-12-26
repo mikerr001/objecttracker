@@ -1,0 +1,102 @@
+Full-Stack Object Detection & Tracking Application
+Project Overview
+Build a real-time object detection and tracking web application using computer vision. Users can maintain a list of target objects to find, and the app detects them via webcam feed, providing bearing (angular direction) and distance estimates with text-to-speech audio cues.
+
+Core Features
+Live Webcam Detection - Real-time object detection using TensorFlow's COCO-SSD model
+Target Management - Users can add/remove objects from a tracking watchlist (from 80+ COCO-SSD class names)
+Bearing & Distance Calculation - Mathematical calculation of object position (degrees from center) and estimated distance
+Text-to-Speech Feedback - Audio alerts when tracked objects are detected ("cup detected, 15 degrees right")
+HUD Overlay - Bounding boxes and visual cues overlaid on camera feed
+Target List View - Management interface to add/remove tracked objects with custom descriptions
+Last Seen Tracking - Records timestamp of last object detection
+Tech Stack
+Frontend: React 18 with Vite, TypeScript, TailwindCSS, shadcn/ui components
+Backend: Express.js with PostgreSQL/Drizzle ORM
+ML: TensorFlow.js with COCO-SSD model
+Video: react-webcam
+Forms: react-hook-form with Zod validation
+Data Fetching: TanStack React Query v5
+Routing: wouter
+UI Components: 40+ shadcn/ui components (buttons, dialogs, cards, etc.)
+Database Schema
+targetItems table:
+- id (serial, primary key)
+- name (text, not null) - COCO-SSD class name (e.g., "cup", "person")
+- description (text) - User's custom description
+- isFound (boolean, default false)
+- lastSeenAt (timestamp)
+- lastLocation (jsonb) - Store {degrees, distance}
+Pages & Routes
+Home Page (/)
+
+Full-screen webcam with real-time detection
+Black background with scanline effect
+Overlaid HUD showing detection boxes
+Detection panel at bottom showing active target info (name, bearing, distance)
+Bottom navigation bar
+Targets Page (/targets)
+
+Header with target count and "Add Target" button
+Dialog modal to search COCO-SSD classes and add targets
+List of tracked targets with delete functionality
+Empty state when no targets added
+Bottom navigation bar
+Key Components
+Navigation.tsx - Bottom navigation between Home and Targets pages
+HudOverlay.tsx - Renders bounding boxes for detected objects on camera feed
+DetectionPanel.tsx - Displays active target info (bearing, distance)
+Shadcn UI components: Dialog, Button, Card, Toaster, Toast
+Custom hooks: use-items.ts (React Query integration for target CRUD)
+Detection Logic
+Math for bearing (degrees from center):
+- Calculate object center X position
+- Deviation from screen center = (objectCenterX - screenCenterX) / videoWidth
+- Bearing = deviation * FIELD_OF_VIEW (60°)
+- Right: positive degrees, Left: negative degrees
+Math for distance:
+- Height percent = object height / video height
+- Distance = REFERENCE_CONSTANT / (heightPercent * 100)
+Detection Loop
+Runs every 500ms (2 FPS to save battery)
+Finds first matching target in predictions
+Calculates bearing and distance
+Triggers throttled text-to-speech (5-second minimum between repeats)
+UI/UX Details
+Color Scheme: Dark sci-fi theme with primary accent color
+Typography: Mix of tech fonts and display fonts
+Styling: Glassmorphism effects, neon glows on primary elements, scanline animation
+Interactions: Smooth transitions, hover states on cards, loading states with spinners
+Mobile-First: Optimized for mobile camera access (back camera preferred)
+Theming: Dark mode supported with theme toggle
+API Endpoints
+GET /api/items - Get all tracked items
+POST /api/items - Create new target item
+PATCH /api/items/:id - Update target item
+DELETE /api/items/:id - Delete target item
+Seed Data (on first startup)
+Cup
+Bottle
+Cell phone
+Person
+Special Features
+SpeechSynthesisUtterance for audio feedback
+Video constraints for back camera on mobile
+Error handling for camera permissions
+Toast notifications for user feedback
+Skeleton/loading states during model initialization
+File Structure
+client/src/
+├── pages/ (Home.tsx, Targets.tsx, not-found.tsx)
+├── components/ (Navigation, HudOverlay, DetectionPanel, ui/*)
+├── hooks/ (use-items.ts, use-toast.ts)
+├── lib/ (queryClient.ts, utils.ts)
+└── App.tsx, main.tsx, index.css
+server/
+├── routes.ts (Express API endpoints)
+├── storage.ts (Database interface)
+├── db.ts (Drizzle setup)
+└── index.ts (Server initialization)
+shared/
+├── schema.ts (Drizzle + Zod schemas)
+└── routes.ts (API route definitions)
